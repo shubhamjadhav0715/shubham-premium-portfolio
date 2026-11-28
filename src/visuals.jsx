@@ -41,7 +41,7 @@ export function Logo({ decorative = false }) {
   const { t } = useLanguage();
   const mark = <><span>S</span>J<span className="logo-dot">.</span></>;
   if (decorative) return <span className="logo">{mark}</span>;
-  return <a className="logo" href="#home" aria-label={t('Shubham Jadhav home')}>{mark}</a>;
+  return <a className="logo" href="#home" aria-label={'SJ. ' + t('Shubham Jadhav home')}>{mark}</a>;
 }
 
 export function Preloader() {

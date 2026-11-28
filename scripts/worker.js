@@ -6,7 +6,7 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     try {
       const cache = await caches.open(cacheName);
-      await cache.addAll(resources.map(path => new Request(path,{cache:'reload'})));
+      await cache.addAll(resources.map(path => new Request(path,{cache:path.startsWith('/assets/') || path === '/portrait.jpg' ? 'default' : 'reload'})));
       await self.skipWaiting();
     } catch (error) {
       await caches.delete(cacheName);

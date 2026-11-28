@@ -90,6 +90,7 @@ function App() {
       const open = document.querySelector('dialog[open]');
       if (open) open.close();
       dialog.current.showModal();
+      if (dialog === search || dialog === terminal) dialog.current.querySelector('input')?.focus();
     }
   }
   const toggleTheme=() => setLight(value => !value);
@@ -228,7 +229,8 @@ function App() {
       <div className="footer-meta">
         <p>© {new Date().getFullYear()} · {t('Designed & developed by Shubham Jadhav')}</p>
         <div className="footer-actions">
-          <button className="text-button sound-toggle" type="button" data-sound-toggle aria-label={t('Sound effects')}
+          <button className="text-button sound-toggle" type="button" data-sound-toggle
+            aria-label={t('Sound effects') + ' · ' + t(sound ? 'Sound on' : 'Sound off')}
             aria-pressed={sound} onClick={toggleSound}>
             <span className="sound-bars" aria-hidden="true"><i /><i /><i /></span>{t(sound ? 'Sound on' : 'Sound off')}
           </button>

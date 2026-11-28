@@ -49,6 +49,7 @@ for (const language of Object.keys(languages)) {
     await mkdir(path,{recursive:true});
     await writeFile(path+'index.html',html.replace('lang="en"','lang="'+language+'"')
       .replace('<!-- page-metadata -->',head)
+      .replace('<!-- portrait-preload -->',resume ? '' : '<link rel="preload" as="image" href="/portrait.jpg" fetchpriority="high">')
       .replace('<div id="root"></div>','<div id="root">'+fallback+'</div>'));
   }
 }
