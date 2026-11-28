@@ -1,26 +1,11 @@
 import nodemailer from 'nodemailer';
+import { record } from '../lib/analytics.js';
+import { jsonBody, limiter, sameOrigin } from '../lib/request.js';
 
 const recipient = 'shubhamjadhav0715@gmail.com';
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const maxAttempts = 5;
-const windowMs = 60000;
-const attempts = new Map();
-
-function rateLimited(req) {
-  const forwarded = req.headers['x-vercel-forwarded-for'];
-  const client = (typeof forwarded === 'string' && forwarded.split(',')[0].trim()) || req.socket?.remoteAddress;
-  if (!client) return false;
-
-  const now = Date.now();
-  for (const [key, entry] of attempts) {
-    if (entry.expires <= now) attempts.delete(key);
-  }
-  const entry = attempts.get(client) || { count: 0, expires: now + windowMs };
-  if (entry.count >= maxAttempts || (!attempts.has(client) && attempts.size >= 10000)) return true;
-  entry.count += 1;
-  attempts.set(client, entry);
-  return false;
-}
+const rateLimited = limiter(5);
+const categories = { job: 'Job Opportunity', freelance: 'Freelance Project', business: 'Business Enquiry', collaboration: 'Collaboration', general: 'General Enquiry' };
 
 export default async function contact(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -29,21 +14,15 @@ export default async function contact(req, res) {
     return res.status(405).json({ error: 'Use POST.' });
   }
 
-  const origin = req.headers.origin;
-  const host = req.headers.host;
-  if (origin && ![`https://${host}`, `http://${host}`].includes(origin)) {
-    return res.status(403).json({ error: 'Invalid origin.' });
+  if (!sameOrigin(req)) return res.status(403).json({ error: 'Invalid origin.' });
+  const { status, result: body } = jsonBody(req, 16384);
+  if (status) return res.status(status).json({ error: 'Invalid request body.' });
+  const category = body.category ?? 'general';
+  if (typeof category !== 'string' || !Object.hasOwn(categories, category)) {
+    return res.status(400).json({ error: 'Invalid enquiry category.' });
   }
-  if (req.headers['content-type']?.split(';')[0].trim() !== 'application/json') {
-    return res.status(415).json({ error: 'Use JSON.' });
-  }
-  if (Number(req.headers['content-length']) > 16384) {
-    return res.status(413).json({ error: 'Message is too large.' });
-  }
-
-  let body = req.body;
-  if (typeof body === 'string') {
-    try { body = JSON.parse(body); } catch { return res.status(400).json({ error: 'Invalid JSON.' }); }
+  if (['business', 'freelance'].includes(category) && process.env.PORTFOLIO_BUSINESS_MODE !== 'commercial') {
+    return res.status(403).json({ error: 'This enquiry category is unavailable.' });
   }
   const fields = ['name', 'email', 'subject', 'message'];
   if (!fields.every(field => typeof body?.[field] === 'string')) {
@@ -78,8 +57,9 @@ export default async function contact(req, res) {
       to: recipient,
       replyTo: email,
       subject: 'Portfolio: ' + subject,
-      text: ['From: ' + name, 'Email: ' + email, '', message].join('\n'),
+      text: ['From: ' + name, 'Email: ' + email, 'Category: ' + categories[category], '', message].join('\n'),
     });
+    if (body.analyticsConsent === true) await record({ kind: 'contact' }, req).catch(() => {});
     return res.status(200).json({ ok: true });
   } catch (error) {
     console.error('Contact delivery failed', error.code || error.name);

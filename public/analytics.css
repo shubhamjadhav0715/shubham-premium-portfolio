@@ -1,0 +1,6 @@
+:root{color-scheme:dark;font:1rem/1.5 system-ui,sans-serif;color:#f8fafc;background:#080810}
+main{width:min(850px,calc(100% - 2rem));margin:2rem auto}
+h1,h2{color:#c084fc}
+table{border-collapse:collapse;width:100%;background:#18132b}
+td,th{padding:.55rem .8rem;border-bottom:1px solid #64528c;text-align:left}
+td:last-child,th:last-child{text-align:right}

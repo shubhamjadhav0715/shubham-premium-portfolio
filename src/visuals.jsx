@@ -1,6 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useLanguage } from './i18n.jsx';
 
 const paths = {
+  github: 'M9 19c-4 1.5-4-2-6-2m12 4v-3c0-.8-.2-1.4-.6-1.8 2.2-.3 4.6-1.1 4.6-5a3.9 3.9 0 0 0-1-2.7c.1-.3.5-1.3-.1-2.7 0 0-.9-.3-2.9 1a9 9 0 0 0-5 0c-2-1.3-2.9-1-2.9-1-.6 1.4-.2 2.4-.1 2.7a3.9 3.9 0 0 0-1 2.7c0 3.9 2.4 4.7 4.6 5-.4.4-.6 1-.6 1.8v3M12 2a10 10 0 1 1 0 20A10 10 0 0 1 12 2Z',
+  linkedin: 'M4 4h16v16H4zM8 10v7m0-10h.01M12 17v-7m0 2c1-3 5-2 5 1v4',
+  chat: 'M20 4H4v13h5l3 4 3-4h5zm-12 6h8m-8 3h5',
   arrow: 'M6 18 18 6M8 6h10v10',
   home: 'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z',
   skills: 'm8 5-6 7 6 7m8-14 6 7-6 7m-2-16-4 18',
@@ -24,7 +28,7 @@ const tech = [
   { name: 'Three.js', icon: 'cube', tone: 'violet' },
   { name: 'JavaScript', icon: 'skills', tone: 'gold' },
 ];
-const skillIcons = { Frontend: 'skills', Backend: 'stack', Data: 'database' };
+const skillIcons = { Frontend: 'skills', Backend: 'stack', Database: 'database', Tools: 'stack' };
 
 export function Icon({ name, size = 20 }) {
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none"
@@ -34,9 +38,10 @@ export function Icon({ name, size = 20 }) {
 }
 
 export function Logo({ decorative = false }) {
+  const { t } = useLanguage();
   const mark = <><span>S</span>J<span className="logo-dot">.</span></>;
   if (decorative) return <span className="logo">{mark}</span>;
-  return <a className="logo" href="#home" aria-label="Shubham Jadhav home">{mark}</a>;
+  return <a className="logo" href="#home" aria-label={t('Shubham Jadhav home')}>{mark}</a>;
 }
 
 export function Preloader() {
@@ -63,14 +68,20 @@ export function Ambient() {
 }
 
 export function AnimatedRole() {
+  const {t,language} = useLanguage();
+  const labels = roles.map(t);
   const node = useRef(null);
-  const [role, setRole] = useState(roles[0]);
+  const [role, setRole] = useState(labels[0]);
   useEffect(() => {
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
     let timer;
     let visible = true;
+    setRole(labels[0]);
+    const tokens = labels.map(label => typeof Intl.Segmenter === 'function'
+      ? Array.from(new Intl.Segmenter(language, { granularity: 'grapheme' }).segment(label), value => value.segment)
+      : Array.from(label));
     let index = 0;
-    let length = roles[0].length;
+    let length = tokens[0].length;
     let deleting = true;
 
     function schedule(delay = 1900) {
@@ -80,12 +91,12 @@ export function AnimatedRole() {
 
     function tick() {
       length += deleting ? -1 : 1;
-      setRole(roles[index].slice(0, length));
+      setRole(tokens[index].slice(0, length).join(''));
       if (length === 0) {
-        index = (index + 1) % roles.length;
+        index = (index + 1) % labels.length;
         deleting = false;
         schedule(180);
-      } else if (length === roles[index].length) {
+      } else if (length === tokens[index].length) {
         deleting = true;
         schedule();
       } else {
@@ -96,9 +107,9 @@ export function AnimatedRole() {
     function visibility() { schedule(); }
     function motion() {
       if (preference.matches) {
-        setRole(roles[0]);
+        setRole(labels[0]);
         index = 0;
-        length = roles[0].length;
+        length = tokens[0].length;
         deleting = true;
       }
       schedule();
@@ -118,15 +129,16 @@ export function AnimatedRole() {
       document.removeEventListener('visibilitychange', visibility);
       preference.removeEventListener('change', motion);
     };
-  }, []);
+  }, [language]);
 
   return <p className="role" ref={node}>
-    <span className="visually-hidden">{roles.join(', ')}</span>
+    <span className="visually-hidden">{labels.join(', ')}</span>
     <span className="role-typing" aria-hidden="true">{role}</span>
   </p>;
 }
 
 export function Portrait() {
+  const { t } = useLanguage();
   return <div className="portrait-stage" data-tilt>
     <svg className="clip-definitions" width="0" height="0" aria-hidden="true" focusable="false">
       <defs>
@@ -159,12 +171,12 @@ export function Portrait() {
       <div className="orbit orbit-c" aria-hidden="true" />
       <figure className="portrait">
         <div className="portrait-source">
-          <img src="/portrait.jpg" width="654" height="699" alt="Portrait of Shubham Jadhav" fetchPriority="high" />
+          <img src="/portrait.jpg" width="654" height="699" alt={t('Portrait of Shubham Jadhav')} fetchPriority="high" />
         </div>
-        <figcaption><span aria-hidden="true" />Pune, India</figcaption>
+        <figcaption><span aria-hidden="true" />{t('Pune, India')}</figcaption>
       </figure>
       {tech.map(({ name, icon, tone }) => <a key={name} className={'tech-orbit tech-' + tone}
-        href="#skill-frontend" aria-label={'View ' + name + ' skill'} data-magnetic>
+        href="#skill-frontend" aria-label={t('Skills') + ': ' + name} data-magnetic>
         <Icon name={icon} size={21} /><span aria-hidden="true">{name}</span>
       </a>)}
     </div>
@@ -172,8 +184,9 @@ export function Portrait() {
 }
 
 export function SkillGroup({ group, items }) {
+  const {t} = useLanguage();
   return <article className="card skill-card" id={'skill-' + group.toLowerCase()} data-tilt>
-    <div className="skill-title"><span className="skill-icon"><Icon name={skillIcons[group]} size={24} /></span><h3>{group}</h3></div>
+    <div className="skill-title"><span className="skill-icon"><Icon name={skillIcons[group]} size={24} /></span><h3>{t(group)}</h3></div>
     <ul className="chips">
       {items.map(item => <li key={item}>{item}</li>)}
     </ul>
@@ -181,11 +194,12 @@ export function SkillGroup({ group, items }) {
 }
 
 export function BottomNav({ active, onNavigate }) {
+  const {t} = useLanguage();
   const links = [['Home', 'home'], ['Skills', 'skills'], ['Projects', 'projects'], ['Contact', 'contact']];
-  return <nav className="bottom-nav" aria-label="Mobile shortcuts">
+  return <nav className="bottom-nav" aria-label={t('Mobile shortcuts')}>
     {links.map(([label, id]) => <a key={id} href={'#' + id} aria-current={active === id ? 'location' : undefined}
       onClick={onNavigate}>
-      <Icon name={id} size={18} /><span>{label}</span>
+      <Icon name={id} size={18} /><span>{t(label)}</span>
     </a>)}
   </nav>;
 }

@@ -4,6 +4,7 @@ export function connectVisualEffects(onSectionChange) {
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   const progress = document.querySelector('.scroll-progress span');
   const sections = [...document.querySelectorAll('main > section')];
+  const header = document.querySelector('.site-header');
   const reveals = new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
@@ -28,7 +29,7 @@ export function connectVisualEffects(onSectionChange) {
     const fraction = end > 0 ? Math.max(0, Math.min(1, distance / end)) : 0;
     progress.style.transform = 'scaleX(' + fraction + ')';
     let section = sections[0];
-    const line = Math.min(190, window.innerHeight * 0.38);
+    const line = Math.min(header.getBoundingClientRect().bottom + 48, window.innerHeight * 0.38);
     for (const candidate of sections) {
       if (candidate.getBoundingClientRect().top > line) break;
       section = candidate;
@@ -72,7 +73,7 @@ export function connectVisualEffects(onSectionChange) {
   }
 
   function track(event) {
-    if (motion.matches || !fine.matches || event.pointerType !== 'mouse' || !(event.target instanceof Element)) return;
+    if (root.dataset.effects === 'light' || motion.matches || !fine.matches || event.pointerType !== 'mouse' || !(event.target instanceof Element)) return;
     if (!event.target.closest('[data-tilt], [data-magnetic]') && !tilted && !magnetic && !moveFrame) return;
     pointer = event;
     if (!moveFrame) moveFrame = requestAnimationFrame(move);
@@ -118,9 +119,12 @@ export function connectVisualEffects(onSectionChange) {
   document.addEventListener('pointerdown', ripple, { passive: true });
   root.addEventListener('pointerleave', clearPointer);
   motion.addEventListener('change', clearPointer);
+  const geometry = new ResizeObserver(queueScroll);
+  geometry.observe(document.querySelector('main'));
   queueScroll();
 
   return () => {
+    geometry.disconnect();
     reveals.disconnect();
     cancelAnimationFrame(scrollFrame);
     clearPointer();
