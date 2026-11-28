@@ -181,6 +181,19 @@ textarea { resize: vertical; }
 .trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 footer { border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-block: 20px calc(84px + env(safe-area-inset-bottom)); }
 .footer-actions { margin: 0; gap: 18px; }
+.sound-bars { display: inline-flex; align-items: center; gap: 2px; height: 14px; }
+.sound-bars i {
+  width: 2px;
+  height: 9px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: scaleY(.35);
+  transition: transform .22s ease, opacity .22s ease;
+  opacity: .55;
+}
+.sound-bars i:nth-child(2) { height: 14px; transition-delay: .04s; }
+.sound-bars i:nth-child(3) { height: 11px; transition-delay: .08s; }
+.sound-toggle[aria-pressed='true'] .sound-bars i { transform: scaleY(1); opacity: 1; }
 .dialog { color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 15px; width: min(450px, calc(100% - 36px)); padding: 20px; }
 .dialog::backdrop { background: #0b0512c4; }
 .dialog h2 { margin: 0; font-size: 1.55rem; }

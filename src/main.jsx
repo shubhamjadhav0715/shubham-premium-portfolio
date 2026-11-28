@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
+import { connectPortfolioSound, createPortfolioSound, readSoundPreference, saveSoundPreference } from './sound.js';
 
 const github = 'https://github.com/shubhamjadhav0715';
 const email = 'shubhamjadhav0715@gmail.com';
@@ -118,7 +119,8 @@ function App() {
   const [repos, setRepos] = useState([]);
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState('Ask about skills, education, hiring, or contact.');
-  const [sound, setSound] = useState(false);
+  const [sound, setSound] = useState(readSoundPreference);
+  const [audio] = useState(() => createPortfolioSound(sound));
   const commands = useRef(null);
   const assistant = useRef(null);
 
@@ -155,20 +157,16 @@ function App() {
     document.documentElement.dataset.theme = light ? 'light' : 'dark';
   }, [light]);
 
-  function playSound() {
-    if (!sound || !window.AudioContext) return;
-    try {
-      const context = new AudioContext();
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      oscillator.connect(gain).connect(context.destination);
-      gain.gain.value = 0.025;
-      oscillator.frequency.value = 440;
-      oscillator.start();
-      oscillator.stop(context.currentTime + 0.07);
-      oscillator.onended = () => context.close();
-    } catch {
-      // Audio is optional.
+  useEffect(() => connectPortfolioSound(audio), [audio]);
+
+  function toggleSound() {
+    const enabled = !sound;
+    audio.setEnabled(enabled);
+    setSound(enabled);
+    saveSoundPreference(enabled);
+    if (enabled) {
+      audio.unlock();
+      audio.play('button');
     }
   }
 
@@ -216,7 +214,7 @@ function App() {
           <p className="role">Full-stack web developer</p>
           <p className="intro">BCA graduate building web applications and exploring interactive 3D experiences with Three.js.</p>
           <div className="actions">
-            <a className="button primary" href="#projects" onClick={playSound}>Explore projects ↗</a>
+            <a className="button primary" href="#projects">Explore projects ↗</a>
             <a className="button" href="#contact">Get in touch</a>
           </div>
         </div>
@@ -293,7 +291,11 @@ function App() {
     <footer>
       <p>© {new Date().getFullYear()} Shubham Jadhav</p>
       <div className="footer-actions">
-        <button className="text-button" aria-pressed={sound} onClick={() => setSound(!sound)}>Sound {sound ? 'on' : 'off'}</button>
+        <button className="text-button sound-toggle" type="button" data-sound-toggle
+          aria-label="Sound effects" aria-pressed={sound} onClick={toggleSound}>
+          <span className="sound-bars" aria-hidden="true"><i /><i /><i /></span>
+          Sound {sound ? 'on' : 'off'}
+        </button>
         <button className="text-button" onClick={() => assistant.current.showModal()}>Ask SJ</button>
       </div>
     </footer>
