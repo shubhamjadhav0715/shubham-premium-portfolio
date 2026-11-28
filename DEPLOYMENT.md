@@ -1,0 +1,2 @@
+# Deployment
+Use Node 22. Run npm install and npm run build. For a single service hosting both frontend and contact API, run npm run server after building; set MONGODB_URI, SMTP_USER and SMTP_PASS as hosting secrets. For Vercel frontend import this repository using Vite preset, then configure a /api/contact rewrite to the separately hosted Express service before enabling the form. Never commit secrets. Test contact with a real message, check mobile layout, keyboard navigation, reduced motion and Lighthouse. No live deployment is claimed.
