@@ -1,4 +1,318 @@
-import React,{useState,useEffect} from 'react';import{createRoot}from'react-dom/client';import{motion,useReducedMotion}from'framer-motion';import './style.css';
-const github='https://github.com/shubhamjadhav0715',email='shubhamjadhav0715@gmail.com',sections=['About','Skills','Projects','Education','GitHub','Contact'],skills={Frontend:['HTML5','CSS3','JavaScript','React.js'],Backend:['Node.js','Express.js','Python','REST APIs','JWT Authentication'],Database:['MongoDB','SQL']};
-function App(){const [light,L]=useState(false),[menu,M]=useState(false),[repos,R]=useState([]),[status,S]=useState(''),[cmd,C]=useState(false),[chat,H]=useState(false),[answer,A]=useState('Ask about skills, education or contact.'),[input,I]=useState(''),[sound,B]=useState(false),[active,V]=useState(''),[loading,F]=useState(true);const reduced=useReducedMotion();useEffect(()=>{const t=setTimeout(()=>F(false),reduced?0:650);fetch('https://api.github.com/users/shubhamjadhav0715/repos?sort=updated&per_page=30').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>R(d.filter(x=>!x.fork))).catch(()=>{});const k=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();C(x=>!x)}if(e.key==='Escape'){C(false);H(false)}};window.addEventListener('keydown',k);const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)V(e.target.id)}),{rootMargin:'-20% 0px -55%'});document.querySelectorAll('section[id]').forEach(e=>o.observe(e));return()=>{clearTimeout(t);window.removeEventListener('keydown',k);o.disconnect()}},[reduced]);useEffect(()=>{document.documentElement.dataset.theme=light?'light':'dark'},[light]);function beep(){if(!sound)return;try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);g.gain.value=.025;o.frequency.value=440;o.start();o.stop(a.currentTime+.07);o.onended=()=>a.close()}catch{}}function ask(e){e.preventDefault();const q=input.toLowerCase();A(q.includes('skill')?Object.values(skills).flat().join(', '):q.includes('education')?'BCA, Savitribai Phule Pune University':q.includes('contact')?email:q.includes('hire')?'Open to jobs and freelance opportunities.':q==='sudo'?'Access granted to curiosity ✨':'Try skills, education, hire or contact.');I('')}async function send(e){e.preventDefault();S('Sending…');try{const r=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(e.currentTarget)))});if(!r.ok)throw Error();S('Message received.')}catch{S('Delivery unavailable. Please use the email link.')}}const reveal={initial:reduced?false:{opacity:0,y:28},whileInView:{opacity:1,y:0},viewport:{once:true},transition:{duration:.6}};return <><a className="skip" href="#about">Skip to content</a>{loading&&<div className="loader">SJ<span>Initializing portfolio</span></div>}<header><a className="logo" href="#">SJ<span>.</span></a><button className="mobile" onClick={()=>M(!menu)} aria-expanded={menu}>Menu</button><nav className={menu?'open':''}>{sections.map(s=><a className={active===s.toLowerCase()?'active':''} key={s} href={'#'+s.toLowerCase()} onClick={()=>M(false)}>{s}</a>)}</nav><button onClick={()=>L(!light)} aria-label="Toggle theme">{light?'☾':'☀'}</button><button onClick={()=>C(true)} aria-label="Command palette">⌘ K</button></header><main><section className="hero"><div><p className="eyebrow">● AVAILABLE FOR OPPORTUNITIES</p><h1>Building digital<br/>experiences<span>.</span></h1><h2>I'm Shubham Jadhav.</h2><p>Software Engineer / Full-Stack Developer · Pune, India</p><div className="actions"><a className="primary" href="#projects" onClick={beep}>View projects ↗</a><a className="secondary" href="#contact">Contact me</a></div></div><div className="orb" aria-hidden="true"><div className="ring"/><div className="ring second"/><div className="core">SJ</div><b className="tag t1">React</b><b className="tag t2">Node.js</b><b className="tag t3">MongoDB</b></div></section><motion.section id="about" {...reveal}><p className="eyebrow">01 / INTRODUCTION</p><h2>Curiosity meets code.</h2><p>BCA graduate from Savitribai Phule Pune University, focused on full-stack web development and building useful digital products. Open to jobs and freelance work.</p><div className="terminal"><p>guest@sj:~$ whoami</p><p>Shubham Jadhav — developer</p><p>guest@sj:~$ status</p><p>Available for opportunities<span className="blink">_</span></p><button onClick={()=>H(true)}>Open interactive terminal</button></div></motion.section><motion.section id="skills" {...reveal}><p className="eyebrow">02 / TOOLKIT</p><h2>Technology stack</h2><div className="grid">{Object.entries(skills).map(([k,v])=><article key={k}><h3>{k}</h3>{v.map(s=><span className="chip" key={s}>{s}</span>)}</article>)}</div></motion.section><motion.section id="projects" {...reveal}><p className="eyebrow">03 / SELECTED WORK</p><h2>Projects</h2><div className="grid">{[1,2,3].map(n=><article key={n}><div className="preview">0{n} / PROJECT</div><h3>Project details pending</h3><p>Preview, description and demo will be added after confirmation.</p></article>)}</div></motion.section><motion.section id="education" {...reveal}><p className="eyebrow">04 / JOURNEY</p><h2>Education & résumé</h2><div className="timeline">{['BCA · Savitribai Phule Pune University','12th Standard','10th Standard'].map(s=><article key={s}><h3>{s}</h3><p>Dates and academic details pending confirmation.</p></article>)}</div><button onClick={()=>window.print()}>Print digital résumé</button></motion.section><motion.section id="github" {...reveal}><p className="eyebrow">05 / OPEN SOURCE</p><h2>GitHub activity</h2><div className="grid">{repos.slice(0,6).map(r=><article key={r.id}><h3><a href={r.html_url}>{r.name} ↗</a></h3><p>{r.description||'Public repository'}</p><span className="chip">{r.language||'Language unspecified'}</span><span> ★ {r.stargazers_count}</span></article>)}</div>{!repos.length&&<p>Live repository data unavailable.</p>}<a href={github}>View GitHub profile ↗</a></motion.section><motion.section id="contact" {...reveal}><p className="eyebrow">06 / CONNECT</p><h2>Let's build something.</h2><div className="grid"><div><p><a href={'mailto:'+email}>{email}</a></p><p><a href="https://wa.me/917066149532">WhatsApp ↗</a></p><p><a href="https://www.linkedin.com/in/shubhamjadhav7066149532">LinkedIn ↗</a></p></div><form onSubmit={send}>{['name','email','subject'].map(n=><label key={n}>{n}<input name={n} type={n==='email'?'email':'text'} required maxLength={150}/></label>)}<label>Message<textarea name="message" required maxLength={3000}/></label><button className="primary">Send message</button><p role="status">{status}</p></form></div></motion.section></main><footer>© {new Date().getFullYear()} Shubham Jadhav <button onClick={()=>B(!sound)}>Sound {sound?'on':'off'}</button><button onClick={()=>H(true)}>Ask SJ</button></footer>{cmd&&<div className="overlay" onClick={()=>C(false)}><div className="dialog" role="dialog" aria-label="Command palette" onClick={e=>e.stopPropagation()}><button onClick={()=>C(false)}>Close</button>{sections.map(s=><a key={s} href={'#'+s.toLowerCase()} onClick={()=>C(false)}>{s}</a>)}</div></div>}{chat&&<div className="chat" role="dialog" aria-label="Portfolio assistant"><button onClick={()=>H(false)}>Close</button><h3>SJ assistant / local rules</h3><p aria-live="polite">{answer}</p><form onSubmit={ask}><input aria-label="Ask a question" value={input} onChange={e=>I(e.target.value)}/><button>Ask</button></form></div>}</>}
-createRoot(document.getElementById('root')).render(<App/>);if(import.meta.env.PROD&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+import React, { useEffect, useRef, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import './style.css';
+
+const github = 'https://github.com/shubhamjadhav0715';
+const email = 'shubhamjadhav0715@gmail.com';
+const sections = ['About', 'Skills', 'Projects', 'Education', 'GitHub', 'Contact'];
+const skills = {
+  Frontend: ['HTML', 'CSS', 'JavaScript', 'React', 'Three.js'],
+  Backend: ['Node.js', 'Express', 'PHP', 'Python', 'REST APIs'],
+  Data: ['MySQL', 'MongoDB', 'SQL'],
+};
+const projects = [
+  {
+    name: 'CodeShare', repo: 'CodeShare', type: 'MERN',
+    description: 'A collaborative code editor with real-time editing, user authentication, project management, and chat.',
+  },
+  {
+    name: 'Scholarship Portal', repo: 'SCOLORSHIP-APPLICATION-WEBSITE-', type: 'PHP · MySQL',
+    description: 'An online scholarship application portal with applicant registration, login, and an application form.',
+  },
+  {
+    name: 'AthleteIQ', repo: 'athleteiq', type: 'MERN',
+    description: 'A coaching and training platform for managing training plans and tracking athlete performance.',
+  },
+];
+
+function Portrait() {
+  function tilt(event) {
+    if (event.pointerType !== 'mouse') return;
+    const stage = event.currentTarget;
+    const rect = stage.getBoundingClientRect();
+    stage.style.setProperty('--rx', (0.5 - (event.clientY - rect.top) / rect.height) * 14 + 'deg');
+    stage.style.setProperty('--ry', ((event.clientX - rect.left) / rect.width - 0.5) * 14 + 'deg');
+  }
+
+  function reset(event) {
+    event.currentTarget.style.removeProperty('--rx');
+    event.currentTarget.style.removeProperty('--ry');
+  }
+
+  return <div className="portrait-stage" onPointerMove={tilt} onPointerLeave={reset}>
+    <div className="orbit orbit-a" aria-hidden="true" />
+    <div className="orbit orbit-b" aria-hidden="true" />
+    <figure className="portrait">
+      <img src="/portrait.jpg" width="654" height="699" alt="Portrait of Shubham Jadhav" fetchPriority="high" />
+      <figcaption>Pune, India</figcaption>
+    </figure>
+  </div>;
+}
+
+function Section({ id, eyebrow, title, children }) {
+  return <section id={id} className="section" aria-labelledby={id + '-title'}>
+    <p className="eyebrow">{eyebrow}</p>
+    <h2 id={id + '-title'}>{title}</h2>
+    {children}
+  </section>;
+}
+
+function ContactForm() {
+  const [status, setStatus] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function send(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (busy) return;
+    setBusy(true);
+    setStatus('Sending…');
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+        signal: controller.signal,
+      });
+      if (response.ok) {
+        form.reset();
+        setStatus('Message sent.');
+      } else if (response.status === 400) {
+        setStatus('Check the details in each field and try again.');
+      } else if (response.status === 429) {
+        setStatus('Too many attempts. Wait a minute and try again.');
+      } else {
+        setStatus('Delivery is unavailable. You can email me directly.');
+      }
+    } catch {
+      setStatus('Delivery could not be confirmed. You can email me directly.');
+    } finally {
+      clearTimeout(timeout);
+      setBusy(false);
+    }
+  }
+
+  return <form className="contact-form" onSubmit={send}>
+    <div className="form-row">
+      <label>Name<input name="name" autoComplete="name" maxLength={150} required /></label>
+      <label>Email<input name="email" type="email" autoComplete="email" maxLength={150} required /></label>
+    </div>
+    <label>Subject<input name="subject" maxLength={150} required /></label>
+    <label>Message<textarea name="message" rows="5" maxLength={3000} required /></label>
+    <div className="trap" aria-hidden="true">
+      <label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
+    </div>
+    <button className="button primary" disabled={busy}>{busy ? 'Sending…' : 'Send message ↗'}</button>
+    <p className="form-status" role="status">{status}</p>
+  </form>;
+}
+
+function App() {
+  const [menu, setMenu] = useState(false);
+  const [light, setLight] = useState(false);
+  const [active, setActive] = useState('');
+  const [repos, setRepos] = useState([]);
+  const [question, setQuestion] = useState('');
+  const [answer, setAnswer] = useState('Ask about skills, education, hiring, or contact.');
+  const [sound, setSound] = useState(false);
+  const commands = useRef(null);
+  const assistant = useRef(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('https://api.github.com/users/shubhamjadhav0715/repos?sort=pushed&per_page=30', { signal: controller.signal })
+      .then(response => response.ok ? response.json() : [])
+      .then(data => setRepos(data.filter(repo => !repo.fork && !repo.archived).slice(0, 6)))
+      .catch(() => {});
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) setActive(entry.target.id);
+      });
+    }, { rootMargin: '-15% 0px -62%' });
+    document.querySelectorAll('main section[id]').forEach(section => observer.observe(section));
+    function keyboard(event) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        if (assistant.current.open) assistant.current.close();
+        if (commands.current.open) commands.current.close();
+        else commands.current.showModal();
+      }
+      if (event.key === 'Escape') setMenu(false);
+    }
+    window.addEventListener('keydown', keyboard);
+    return () => {
+      controller.abort();
+      observer.disconnect();
+      window.removeEventListener('keydown', keyboard);
+    };
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = light ? 'light' : 'dark';
+  }, [light]);
+
+  function playSound() {
+    if (!sound || !window.AudioContext) return;
+    try {
+      const context = new AudioContext();
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.connect(gain).connect(context.destination);
+      gain.gain.value = 0.025;
+      oscillator.frequency.value = 440;
+      oscillator.start();
+      oscillator.stop(context.currentTime + 0.07);
+      oscillator.onended = () => context.close();
+    } catch {
+      // Audio is optional.
+    }
+  }
+
+  function ask(event) {
+    event.preventDefault();
+    const query = question.toLowerCase();
+    const responses = [
+      ['skill', Object.values(skills).flat().join(', ')],
+      ['education', 'BCA, Savitribai Phule Pune University'],
+      ['contact', email],
+      ['hire', 'Open to jobs and freelance opportunities.'],
+    ];
+    setAnswer(responses.find(([topic]) => query.includes(topic))?.[1] ??
+      'Try asking about skills, education, hiring, or contact.');
+    setQuestion('');
+  }
+
+  return <>
+    <a className="skip" href="#main">Skip to content</a>
+    <header className="site-header">
+      <div className="header-inner">
+        <a className="logo" href="#home" aria-label="Shubham Jadhav home">SJ<span>.</span></a>
+        <button className="mobile toggle" aria-expanded={menu} aria-controls="navigation" onClick={() => setMenu(!menu)}>
+          {menu ? 'Close' : 'Menu'}
+        </button>
+        <nav id="navigation" className={menu ? 'open' : ''} aria-label="Main navigation">
+          {sections.map(section => {
+            const id = section.toLowerCase();
+            return <a key={id} href={'#' + id} aria-current={active === id ? 'location' : undefined}
+              onClick={() => setMenu(false)}>{section}</a>;
+          })}
+        </nav>
+        <button className="toggle theme" type="button" onClick={() => setLight(!light)} aria-label="Toggle light theme"
+          aria-pressed={light}>{light ? '☾' : '☼'}</button>
+        <button className="toggle shortcut" type="button" onClick={() => commands.current.showModal()}
+          aria-label="Open command palette">⌘ K</button>
+      </div>
+    </header>
+
+    <main id="main">
+      <section className="hero" id="home">
+        <div className="hero-copy">
+          <p className="eyebrow availability">Available for opportunities</p>
+          <h1>Shubham<br /> <span>Jadhav.</span></h1>
+          <p className="role">Full-stack web developer</p>
+          <p className="intro">BCA graduate building web applications and exploring interactive 3D experiences with Three.js.</p>
+          <div className="actions">
+            <a className="button primary" href="#projects" onClick={playSound}>Explore projects ↗</a>
+            <a className="button" href="#contact">Get in touch</a>
+          </div>
+        </div>
+        <Portrait />
+      </section>
+
+      <Section id="about" eyebrow="About me" title="From idea to web app">
+        <div className="about-layout">
+          <p className="lede">I’m a developer based in Pune with a BCA from Savitribai Phule Pune University. My projects span frontend interfaces, backend APIs, and databases.</p>
+          <article className="terminal">
+            <p><span aria-hidden="true">$ </span>whoami</p>
+            <p>Shubham Jadhav</p>
+            <button className="text-button" onClick={() => assistant.current.showModal()}>Open interactive terminal ↗</button>
+          </article>
+        </div>
+      </Section>
+
+      <Section id="skills" eyebrow="Skills" title="Technology stack">
+        <div className="grid">
+          {Object.entries(skills).map(([group, items]) => <article className="card" key={group}>
+            <h3>{group}</h3>
+            <ul className="chips">{items.map(item => <li key={item}>{item}</li>)}</ul>
+          </article>)}
+        </div>
+      </Section>
+
+      <Section id="projects" eyebrow="Selected work" title="Projects">
+        <div className="grid">
+          {projects.map(project => <article className="card project" key={project.repo}>
+            <p className="eyebrow">{project.type}</p>
+            <h3>{project.name}</h3>
+            <p>{project.description}</p>
+            <a className="text-link" href={github + '/' + project.repo}>View source <span aria-hidden="true">↗</span></a>
+          </article>)}
+        </div>
+      </Section>
+
+      <Section id="education" eyebrow="Education" title="Education & résumé">
+        <article className="card education">
+          <div>
+            <h3>Bachelor of Computer Applications</h3>
+            <p>Savitribai Phule Pune University</p>
+          </div>
+          <button className="button" onClick={() => window.print()}>Print résumé</button>
+        </article>
+      </Section>
+
+      <Section id="github" eyebrow="GitHub" title="Public repositories">
+        <div className="grid">
+          {(repos.length ? repos : projects.map(project => ({
+            id: project.repo, name: project.repo, html_url: github + '/' + project.repo,
+          }))).map(repo => <article className="card repository" key={repo.id}>
+            <h3><a href={repo.html_url}>{repo.name} <span aria-hidden="true">↗</span></a></h3>
+            {repo.language && <p>{repo.language}</p>}
+          </article>)}
+        </div>
+        <a className="text-link profile-link" href={github}>View GitHub profile ↗</a>
+      </Section>
+
+      <Section id="contact" eyebrow="Contact" title="Let’s work together">
+        <div className="contact-layout">
+          <div className="contact-links">
+            <p>For job opportunities or freelance work, send a message or reach me directly.</p>
+            <a href={'mailto:' + email}>{email}</a>
+            <a href="https://www.linkedin.com/in/shubhamjadhav7066149532">LinkedIn ↗</a>
+            <a href="https://wa.me/917066149532">WhatsApp ↗</a>
+          </div>
+          <ContactForm />
+        </div>
+      </Section>
+    </main>
+
+    <footer>
+      <p>© {new Date().getFullYear()} Shubham Jadhav</p>
+      <div className="footer-actions">
+        <button className="text-button" aria-pressed={sound} onClick={() => setSound(!sound)}>Sound {sound ? 'on' : 'off'}</button>
+        <button className="text-button" onClick={() => assistant.current.showModal()}>Ask SJ</button>
+      </div>
+    </footer>
+
+    <dialog ref={commands} className="dialog" aria-labelledby="commands-title">
+      <div className="dialog-header"><h2 id="commands-title">Jump to section</h2>
+        <form method="dialog"><button className="toggle">Close</button></form>
+      </div>
+      {sections.map(section => <a key={section} href={'#' + section.toLowerCase()}
+        onClick={() => commands.current.close()}>{section}</a>)}
+    </dialog>
+    <dialog ref={assistant} className="dialog" aria-labelledby="assistant-title">
+      <div className="dialog-header"><h2 id="assistant-title">Ask SJ</h2>
+        <form method="dialog"><button className="toggle">Close</button></form>
+      </div>
+      <p aria-live="polite">{answer}</p>
+      <form onSubmit={ask}>
+        <label>Question<input value={question} onChange={event => setQuestion(event.target.value)} required /></label>
+        <button className="button">Ask</button>
+      </form>
+    </dialog>
+  </>;
+}
+
+createRoot(document.getElementById('root')).render(<App />);
