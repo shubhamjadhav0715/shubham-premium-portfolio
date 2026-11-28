@@ -6,7 +6,7 @@ import { connectPortfolioSound, createPortfolioSound, readSoundPreference, saveS
 const github = 'https://github.com/shubhamjadhav0715';
 const email = 'shubhamjadhav0715@gmail.com';
 const businessEnquiry = 'Hi Shubham, I have a business enquiry and would like to discuss a potential project with you.';
-const businessWhatsApp = 'https://wa.me/917744040513?text=' + encodeURIComponent(businessEnquiry);
+const businessWhatsApp = 'https://wa.me/917744040512?text=' + encodeURIComponent(businessEnquiry);
 const sections = ['About', 'Skills', 'Projects', 'Education', 'GitHub', 'Contact'];
 const skills = {
   Frontend: ['HTML', 'CSS', 'JavaScript', 'React', 'Three.js'],
