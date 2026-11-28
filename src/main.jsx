@@ -105,6 +105,12 @@ function App() {
     function visibility() { root.dataset.tabHidden=String(document.hidden); }
     visibility();
     document.addEventListener('visibilitychange',visibility);
+    const gestures = ['pointerdown', 'keydown', 'scroll'];
+    function startDecorations() {
+      root.dataset.motionReady = 'true';
+      gestures.forEach(type => window.removeEventListener(type,startDecorations));
+    }
+    gestures.forEach(type => window.addEventListener(type,startDecorations,{passive:true}));
     function keyboard(event) {
       if ((event.metaKey || event.ctrlKey) && ['k','`'].includes(event.key.toLowerCase())) {
         event.preventDefault();
@@ -126,6 +132,7 @@ function App() {
     return () => {
       disconnect();
       document.removeEventListener('visibilitychange',visibility);
+      gestures.forEach(type => window.removeEventListener(type,startDecorations));
       window.removeEventListener('keydown',keyboard);
       window.removeEventListener('beforeinstallprompt',installEvent);
     };

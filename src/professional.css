@@ -18,7 +18,9 @@
 :is(:lang(mr),:lang(hi)) h1 { line-height:1.16; }
 :root[data-business='true'] { --float-space:112px; }
 html:lang(mr) .eyebrow, html:lang(hi) .eyebrow { font-family:inherit; }
-:root[data-tab-hidden='true'] :is(.ambient-glow,.particles,.orbit-b,.portrait-source), :root[data-tab-hidden='true'] .role-typing::after { animation-play-state:paused; }
+:root:not([data-motion-ready='true']) :is(.ambient-glow,.particles,.orbit-b,.portrait-source),
+:root[data-tab-hidden='true'] :is(.ambient-glow,.particles,.orbit-b,.portrait-source),
+:root[data-tab-hidden='true'] .role-typing::after { animation-play-state:paused; }
 :root[data-effects='light'] :is(.ambient-glow,.particles,.orbit-b,.portrait-source) { animation:none; }
 :root[data-effects='light'] .portrait-source { filter:drop-shadow(0 5px 12px #a55af659); }
 .logo { display:inline-block; transition:transform .2s ease; }
