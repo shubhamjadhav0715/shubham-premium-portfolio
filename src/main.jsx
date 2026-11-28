@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
+import { Ambient, AnimatedRole, BottomNav, Icon, Logo, Portrait, Preloader, SkillGroup } from './visuals.jsx';
+import { connectVisualEffects } from './effects.js';
 import { connectPortfolioSound, createPortfolioSound, readSoundPreference, saveSoundPreference } from './sound.js';
 
 const github = 'https://github.com/shubhamjadhav0715';
@@ -28,28 +30,42 @@ const projects = [
   },
 ];
 
-function Portrait() {
-  function tilt(event) {
-    if (event.pointerType !== 'mouse') return;
-    const stage = event.currentTarget;
-    const rect = stage.getBoundingClientRect();
-    stage.style.setProperty('--rx', (0.5 - (event.clientY - rect.top) / rect.height) * 14 + 'deg');
-    stage.style.setProperty('--ry', ((event.clientX - rect.left) / rect.width - 0.5) * 14 + 'deg');
+const searchItems = [
+  { label: 'Home', id: 'home', type: 'Section' },
+  ...sections.map(label => ({ label, id: label.toLowerCase(), type: 'Section' })),
+  ...projects.map(project => ({ label: project.name, id: project.repo.toLowerCase(), type: 'Project' })),
+  ...Object.entries(skills).flatMap(([group, items]) =>
+    items.map(label => ({ label, id: 'skill-' + group.toLowerCase(), type: 'Skill' }))),
+];
+
+function PortfolioSearch({ dialog }) {
+  const [query, setQuery] = useState('');
+  const results = searchItems.filter(item => item.label.toLowerCase().includes(query.trim().toLowerCase())).slice(0, 8);
+
+  function search(event) {
+    event.preventDefault();
+    if (!results.length) return;
+    dialog.current.close();
+    window.location.hash = results[0].id;
   }
 
-  function reset(event) {
-    event.currentTarget.style.removeProperty('--rx');
-    event.currentTarget.style.removeProperty('--ry');
-  }
-
-  return <div className="portrait-stage" onPointerMove={tilt} onPointerLeave={reset}>
-    <div className="orbit orbit-a" aria-hidden="true" />
-    <div className="orbit orbit-b" aria-hidden="true" />
-    <figure className="portrait">
-      <img src="/portrait.jpg" width="654" height="699" alt="Portrait of Shubham Jadhav" fetchPriority="high" />
-      <figcaption>Pune, India</figcaption>
-    </figure>
-  </div>;
+  return <dialog ref={dialog} className="dialog search-dialog" aria-labelledby="commands-title" onClose={() => setQuery('')}>
+    <div className="dialog-header"><h2 id="commands-title">Search portfolio</h2>
+      <form method="dialog"><button className="toggle">Close</button></form>
+    </div>
+    <form role="search" onSubmit={search}>
+      <label><span className="visually-hidden">Find a section, project, or skill</span>
+        <input type="search" placeholder="Search sections, projects, and skills" value={query}
+          onChange={event => setQuery(event.target.value)} autoFocus />
+      </label>
+    </form>
+    <ul className="search-results">
+      {results.map(item => <li key={item.label}><a href={'#' + item.id} onClick={() => dialog.current.close()}>
+        <span>{item.label}</span><small>{item.type}</small>
+      </a></li>)}
+    </ul>
+    {!results.length && <p role="status">No results found.</p>}
+  </dialog>;
 }
 
 function Section({ id, eyebrow, title, children }) {
@@ -123,6 +139,7 @@ function App() {
   const [audio] = useState(() => createPortfolioSound(sound));
   const commands = useRef(null);
   const assistant = useRef(null);
+  const resume = useRef(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -130,16 +147,12 @@ function App() {
       .then(response => response.ok ? response.json() : [])
       .then(data => setRepos(data.filter(repo => !repo.fork && !repo.archived).slice(0, 6)))
       .catch(() => {});
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) setActive(entry.target.id);
-      });
-    }, { rootMargin: '-15% 0px -62%' });
-    document.querySelectorAll('main section[id]').forEach(section => observer.observe(section));
     function keyboard(event) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
+        setMenu(false);
         if (assistant.current.open) assistant.current.close();
+        if (resume.current.open) resume.current.close();
         if (commands.current.open) commands.current.close();
         else commands.current.showModal();
       }
@@ -148,7 +161,6 @@ function App() {
     window.addEventListener('keydown', keyboard);
     return () => {
       controller.abort();
-      observer.disconnect();
       window.removeEventListener('keydown', keyboard);
     };
   }, []);
@@ -158,6 +170,7 @@ function App() {
   }, [light]);
 
   useEffect(() => connectPortfolioSound(audio), [audio]);
+  useEffect(() => connectVisualEffects(setActive), []);
 
   function toggleSound() {
     const enabled = !sound;
@@ -185,13 +198,12 @@ function App() {
   }
 
   return <>
+    <Ambient />
+    <Preloader />
     <a className="skip" href="#main">Skip to content</a>
     <header className="site-header">
       <div className="header-inner">
-        <a className="logo" href="#home" aria-label="Shubham Jadhav home">SJ<span>.</span></a>
-        <button className="mobile toggle" aria-expanded={menu} aria-controls="navigation" onClick={() => setMenu(!menu)}>
-          {menu ? 'Close' : 'Menu'}
-        </button>
+        <Logo />
         <nav id="navigation" className={menu ? 'open' : ''} aria-label="Main navigation">
           {sections.map(section => {
             const id = section.toLowerCase();
@@ -199,26 +211,43 @@ function App() {
               onClick={() => setMenu(false)}>{section}</a>;
           })}
         </nav>
-        <button className="toggle theme" type="button" onClick={() => setLight(!light)} aria-label="Toggle light theme"
-          aria-pressed={light}>{light ? '☾' : '☼'}</button>
-        <button className="toggle shortcut" type="button" onClick={() => commands.current.showModal()}
-          aria-label="Open command palette">⌘ K</button>
+        <div className="header-actions">
+          <button className="icon-button" type="button" onClick={() => {
+            setMenu(false);
+            commands.current.showModal();
+          }} aria-label="Search portfolio" aria-keyshortcuts="Control+K Meta+K" title="Search portfolio">
+            <Icon name="search" />
+          </button>
+          <button className="icon-button" type="button" onClick={() => setLight(!light)}
+            aria-label="Toggle light theme" title="Toggle theme" aria-pressed={light}>
+            <Icon name={light ? 'moon' : 'sun'} />
+          </button>
+          <button className="icon-button header-sound" type="button" data-sound-toggle aria-label="Sound effects"
+            title={sound ? 'Sound on' : 'Sound off'} aria-pressed={sound} onClick={toggleSound}>
+            <Icon name={sound ? 'volume' : 'mute'} />
+          </button>
+          <button className="mobile icon-button hamburger" type="button" aria-label={menu ? 'Close menu' : 'Open menu'}
+            aria-expanded={menu} aria-controls="navigation" onClick={() => setMenu(!menu)}>
+            <span aria-hidden="true"><i /><i /><i /></span>
+          </button>
+        </div>
+        <div className="scroll-progress" aria-hidden="true"><span /></div>
       </div>
     </header>
 
     <main id="main">
-      <section className="hero" id="home">
+      <section className="hero" id="home" aria-labelledby="hero-title">
         <div className="hero-copy">
           <p className="eyebrow availability">Available for opportunities</p>
-          <h1>Shubham<br /> <span>Jadhav.</span></h1>
-          <p className="role">Full-stack web developer</p>
+          <h1 id="hero-title">Shubham <span>Jadhav.</span></h1>
+          <AnimatedRole />
           <p className="intro">BCA graduate building web applications and exploring interactive 3D experiences with Three.js.</p>
-          <div className="actions">
-            <a className="button primary" href="#projects">Explore projects ↗</a>
-            <a className="button" href="#contact">Get in touch</a>
-          </div>
         </div>
         <Portrait />
+        <div className="actions">
+          <a className="button primary" href="#projects" data-magnetic>Explore projects <Icon name="arrow" size={15} /></a>
+          <a className="button" href="#contact" data-magnetic>Get in touch</a>
+        </div>
       </section>
 
       <Section id="about" eyebrow="About me" title="From idea to web app">
@@ -234,16 +263,13 @@ function App() {
 
       <Section id="skills" eyebrow="Skills" title="Technology stack">
         <div className="grid">
-          {Object.entries(skills).map(([group, items]) => <article className="card" key={group}>
-            <h3>{group}</h3>
-            <ul className="chips">{items.map(item => <li key={item}>{item}</li>)}</ul>
-          </article>)}
+          {Object.entries(skills).map(([group, items]) => <SkillGroup key={group} group={group} items={items} />)}
         </div>
       </Section>
 
       <Section id="projects" eyebrow="Selected work" title="Projects">
         <div className="grid">
-          {projects.map(project => <article className="card project" key={project.repo}>
+          {projects.map(project => <article className="card project" id={project.repo.toLowerCase()} key={project.repo}>
             <p className="eyebrow">{project.type}</p>
             <h3>{project.name}</h3>
             <p>{project.description}</p>
@@ -253,13 +279,19 @@ function App() {
       </Section>
 
       <Section id="education" eyebrow="Education" title="Education & résumé">
-        <article className="card education">
-          <div>
-            <h3>Bachelor of Computer Applications</h3>
-            <p>Savitribai Phule Pune University</p>
-          </div>
-          <button className="button" onClick={() => window.print()}>Print résumé</button>
-        </article>
+        <div className="timeline">
+          <span className="timeline-marker"><Icon name="education" size={23} /></span>
+          <article className="card education">
+            <div>
+              <h3>Bachelor of Computer Applications</h3>
+              <p>Savitribai Phule Pune University</p>
+            </div>
+            <div className="resume-actions">
+              <button className="button primary" onClick={() => resume.current.showModal()}>View digital résumé</button>
+              <button className="button" onClick={() => window.print()}>Print résumé</button>
+            </div>
+          </article>
+        </div>
       </Section>
 
       <Section id="github" eyebrow="GitHub" title="Public repositories">
@@ -300,7 +332,10 @@ function App() {
       </div>
     </footer>
 
-    <a className="business-float" href={businessWhatsApp} aria-label="Chat on WhatsApp Business">
+    <BottomNav active={active} onNavigate={() => setMenu(false)} />
+    <a className="business-float" href={businessWhatsApp} aria-label="Chat on WhatsApp Business"
+      aria-describedby="business-tooltip">
+      <span className="business-tooltip" id="business-tooltip" role="tooltip">Let’s Talk Business</span>
       <span className="business-icon" aria-hidden="true">
         <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"
           strokeLinecap="round" strokeLinejoin="round">
@@ -311,12 +346,26 @@ function App() {
       <span className="business-float-label">WhatsApp Business</span>
     </a>
 
-    <dialog ref={commands} className="dialog" aria-labelledby="commands-title">
-      <div className="dialog-header"><h2 id="commands-title">Jump to section</h2>
+    <PortfolioSearch dialog={commands} />
+    <dialog ref={resume} className="dialog resume-dialog" aria-labelledby="resume-title">
+      <div className="dialog-header"><h2 id="resume-title">Shubham Jadhav</h2>
         <form method="dialog"><button className="toggle">Close</button></form>
       </div>
-      {sections.map(section => <a key={section} href={'#' + section.toLowerCase()}
-        onClick={() => commands.current.close()}>{section}</a>)}
+      <p>Full-stack web developer · Pune, India</p>
+      <div className="resume-details">
+        <h3>Education</h3>
+        <p>Bachelor of Computer Applications · Savitribai Phule Pune University</p>
+        <h3>Technology stack</h3>
+        <ul className="chips">{Object.values(skills).flat().map(skill => <li key={skill}>{skill}</li>)}</ul>
+        <h3>Selected projects</h3>
+        <ul className="resume-projects">{projects.map(project => <li key={project.repo}>
+          <a className="text-link" href={github + '/' + project.repo}>{project.name} ↗</a>
+        </li>)}</ul>
+      </div>
+      <button className="button primary" onClick={() => {
+        resume.current.close();
+        window.print();
+      }}>Print résumé</button>
     </dialog>
     <dialog ref={assistant} className="dialog" aria-labelledby="assistant-title">
       <div className="dialog-header"><h2 id="assistant-title">Ask SJ</h2>
