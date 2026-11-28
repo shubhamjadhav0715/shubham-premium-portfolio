@@ -4,6 +4,8 @@ import './style.css';
 
 const github = 'https://github.com/shubhamjadhav0715';
 const email = 'shubhamjadhav0715@gmail.com';
+const businessEnquiry = 'Hi Shubham, I have a business enquiry and would like to discuss a potential project with you.';
+const businessWhatsApp = 'https://wa.me/917744040513?text=' + encodeURIComponent(businessEnquiry);
 const sections = ['About', 'Skills', 'Projects', 'Education', 'GitHub', 'Contact'];
 const skills = {
   Frontend: ['HTML', 'CSS', 'JavaScript', 'React', 'Three.js'],
@@ -280,7 +282,8 @@ function App() {
             <p>For job opportunities or freelance work, send a message or reach me directly.</p>
             <a href={'mailto:' + email}>{email}</a>
             <a href="https://www.linkedin.com/in/shubhamjadhav7066149532">LinkedIn ↗</a>
-            <a href="https://wa.me/917066149532">WhatsApp ↗</a>
+            <a href="https://wa.me/917066149532">Personal WhatsApp ↗</a>
+            <a href={businessWhatsApp}>Business Enquiries on WhatsApp ↗</a>
           </div>
           <ContactForm />
         </div>
@@ -294,6 +297,17 @@ function App() {
         <button className="text-button" onClick={() => assistant.current.showModal()}>Ask SJ</button>
       </div>
     </footer>
+
+    <a className="business-float" href={businessWhatsApp} aria-label="Chat on WhatsApp Business">
+      <span className="business-icon" aria-hidden="true">
+        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"
+          strokeLinecap="round" strokeLinejoin="round">
+          <path d="M20.5 11.7a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.8-.9L4 20.5l1.2-4.2A8.5 8.5 0 1 1 20.5 11.7Z" />
+          <path d="M10 8.5h2.8a1.7 1.7 0 1 1 0 3.4H10m0 0h3.1a1.9 1.9 0 1 1 0 3.8H10V8.5" />
+        </svg>
+      </span>
+      <span className="business-float-label">WhatsApp Business</span>
+    </a>
 
     <dialog ref={commands} className="dialog" aria-labelledby="commands-title">
       <div className="dialog-header"><h2 id="commands-title">Jump to section</h2>
